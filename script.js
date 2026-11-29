@@ -57,42 +57,25 @@ function updateCurrentNav() {
         link.classList.toggle("is-current", isCurrent);
 
         if (isCurrent) {
-            link.setAttribute(
-                "aria-current",
-                "page"
-            );
+            link.setAttribute("aria-current", "location");
         } else {
-            link.removeAttribute(
-                "aria-current"
-            );
+            link.removeAttribute("aria-current");
         }
     });
     
-    const reachedBottom =
-        window.innerHeight + window.scrollY
-        >= document.documentElement.scrollHeight - 10;
+    const reachedBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 10;
     
     if (reachedBottom) {
     
         navLinks.forEach((link) => {
-    
             link.classList.remove("is-current");
             link.removeAttribute("aria-current");
-    
         });
     
-        const subscribeLink =
-            document.querySelector(
-                '.main-nav a[href="#subscribe"]'
-            );
+        const subscribeLink = document.querySelector('.main-nav a[href="#subscribe"]');
     
         subscribeLink.classList.add("is-current");
-    
-        subscribeLink.setAttribute(
-            "aria-current",
-            "page"
-        );
-    
+        subscribeLink.setAttribute("aria-current", "location");
     }
 }
 
@@ -182,7 +165,7 @@ function handleAgreeChange() {
     }
 }
 
-agreeCheck.addEventListener("change", handleAgreeChange)
+agreeCheck.addEventListener("change", handleAgreeChange);
 
 const tabs = document.querySelectorAll(".tab");
 const panels = document.querySelectorAll(".panel");
@@ -290,6 +273,64 @@ const formData = {
     stretchingCount:"10"
 };
 
+function createPlanCard(plan) {
+    const item = document.createElement("div");
+
+    item.className = "final-plan-item";
+
+    item.innerHTML = `
+        <span class="
+            plan-status
+            ${plan.status === "cancelled"
+                ? "is-cancelled"
+                : "is-active"}
+        ">
+        ${plan.status === "cancelled"
+            ? "취소됨"
+            : "저장됨"}
+        </span>
+
+        <div class="plan-card-header">
+            <h3>${plan.goal}</h3>
+        </div>
+
+        <div class="plan-card-info">
+            <span>📅 ${plan.day}</span>
+            <span>⏱ ${plan.duration}분</span>
+        </div>
+
+        <div class="plan-card-footer">
+            <span class="plan-theme-badge theme-${plan.theme.toLowerCase()}">
+                ${plan.theme}
+            </span>
+        </div>
+
+        <div class="plan-actions">
+            <button
+                type="button"
+                class="detail-button"
+                aria-label="${plan.goal} 운동 계획 상세보기">
+                상세보기
+            </button>
+
+            ${
+                plan.status === "active"
+                ?
+                `<button type="button" class="cancel-button">
+                    취소
+                </button>`
+                :
+                `<button type="button" class="restore-button">
+                    복구
+                </button>`
+            }
+        </div>
+    `;
+
+    return item;
+}
+
+
 function renderPlans() {
 
     planList.innerHTML = "";
@@ -312,56 +353,8 @@ function renderPlans() {
             return true;
         });
 
-        filteredPlans.forEach((plan) => {
-            const item = document.createElement("div");
-
-        item.className = "final-plan-item";
-
-            item.innerHTML = `
-
-            <span class="
-                plan-status
-                ${plan.status === "cancelled"
-                    ? "is-cancelled"
-                    : "is-active"}
-            ">
-            ${plan.status === "cancelled"
-                    ? "취소됨"
-                    : "저장됨"
-            }
-            </span>
-        
-            <div class="plan-card-header">
-                <h3>${plan.goal}</h3>
-            </div>
-        
-            <div class="plan-card-info">
-            <span>📅 ${plan.day}</span>
-            <span>⏱ ${plan.duration}분</span>
-            </div>
-            
-            <div class="plan-card-footer">
-                <span class="plan-theme-badge theme-${plan.theme.toLowerCase()}">
-                ${plan.theme}
-                </span>
-            </div>
-                
-            <div class="plan-actions">
-                <button type="button" class="detail-button">상세보기</button>
-                ${
-                    plan.status === "active"
-                    ?
-                    `<button type="button" class="cancel-button">
-                        취소
-                    </button>`
-                    :
-                    `<button type="button" class="restore-button">
-                        복구
-                    </button>`
-                }
-            </div>
-
-        `;
+    filteredPlans.forEach((plan) => {
+        const item = createPlanCard(plan);
 
         const detailButton = item.querySelector(".detail-button");
 
