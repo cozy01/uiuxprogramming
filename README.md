@@ -190,7 +190,7 @@ https://cozy01.github.io/uiuxprogramming/
 | 시험 버전과 배포 주소 | GitHub Pages 배포 버전 / https://cozy01.github.io/uiuxprogramming/ |
 | 참여자 수·코드·관련 경험 | YJ, 운동 계획 서비스 사용 경험 없음 |
 | 기기·브라우저·화면 너비 | MacBook Air M2 / Chrome / 2560×1664 |
-| 진행자·기록자 | 정유지 |
+| 진행자·기록자 | 허가은 |
 | 과업별 시작 상태·데이터 | 아래 과업 표 참조 |
 | 진행 시간과 도움 기준 | 약 10~15분 진행, 참여자가 요청하지 않으면 조작 방법을 알려주지 않음 |
 
@@ -343,3 +343,8 @@ https://cozy01.github.io/uiuxprogramming/
 | 운동 계획 저장 실패 | 입력 상태 유지 및 재시도 가능 | 통과 |
 | 다크 모드 사용 | 상태 복구 기능과 충돌 없음 | 통과 |
 | 모바일 메뉴 사용 | 상태 복구 기능과 충돌 없음 | 통과 |
+
+# 테스트 사진 첨부
+
+![Alt text](<assets/images/YJ Test1.jpg>)
+![Alt text](<assets/images/YJ Test2.jpg>)
