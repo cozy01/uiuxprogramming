@@ -259,7 +259,14 @@ const planDetailDialog = document.querySelector("#plan-detail-dialog");
 const planDetailContent = document.querySelector("#plan-detail-content");
 const planDetailClose = document.querySelector("#plan-detail-close");
 
-const savedPlans =JSON.parse(localStorage.getItem("savedPlans")) || [];
+const savedPlans = JSON.parse(localStorage.getItem("savedPlans")) || [];
+
+const draftKey = "barre-draft-v1";
+const draftStatus = document.querySelector("#draft-status");
+const draftDiscard = document.querySelector("#draft-discard");
+
+let currentStep = 0;
+let ignoreDraftSave = false;
 
 let currentFilter = "all";
 
@@ -489,6 +496,7 @@ filterButtons.forEach((button) => {
 });
 
 function showStep(index) {
+    currentStep = index;
     // 해당 단계만 표시
     flowSteps.forEach((step, i) => {
         step.hidden = i !== index;
@@ -772,7 +780,7 @@ const forceSaveFailure = new URLSearchParams(location.search).has("save-error");
                 bmi: bmiNumber.textContent,
                 recommendedTheme: bmiRecommendation.textContent,
                 goal: formData.goal,
-                day: formData.day,
+                day: document.querySelector('input[name="exercise-day"]:checked')?.value || "",
                 condition: formData.condition,
                 theme: formData.theme,
                 duration: formData.duration,
@@ -782,6 +790,9 @@ const forceSaveFailure = new URLSearchParams(location.search).has("save-error");
             });
     
             localStorage.setItem("savedPlans", JSON.stringify(savedPlans));
+
+            ignoreDraftSave = true;
+            clearDraft();
     
             renderPlans();
     
@@ -808,6 +819,8 @@ restartButton.addEventListener(
 
 addPlanButton.addEventListener(
     "click", () => {
+        clearDraft();
+
         formData.goal = "";
         formData.duration = "30";
         formData.stretching = false;
@@ -1141,3 +1154,176 @@ planDetailClose.addEventListener(
         planDetailDialog.close();
     }
 );
+
+function getDraftValues() {
+    return {
+        bmiHeight:bmiHeight.value,
+        bmiWeight:bmiWeight.value,
+        bmiNumber:bmiNumber.textContent,
+        bmiRecommendation:bmiRecommendation.textContent,
+        goal:goalInput.value,
+        day: document.querySelector('input[name="exercise-day"]:checked')?.value || "",
+        condition:conditionRange.value,
+        theme:document.querySelector('input[name="selected-theme"]:checked')?.value || "",
+        duration:durationRange.value,
+        stretching:stretchingOption.checked,
+        stretchingCount:document.querySelector('input[name="stretching-count"]:checked')?.value || "10",
+        step:currentStep
+    };
+}
+
+function saveDraft() {
+    if (ignoreDraftSave) {
+        return;
+    }
+
+    if (currentStep === 5) {
+        clearDraft();
+        return;
+    }
+
+    const draft =getDraftValues();
+    const hasContent = draft.bmiHeight || draft.bmiWeight || draft.goal;
+    
+    if (!hasContent) {
+        clearDraft();
+
+        return;
+    }
+
+    sessionStorage.setItem(draftKey,JSON.stringify(draft));
+    draftStatus.textContent ="작성 내용을 임시 보관했어요.";
+}
+
+function clearDraft() {
+    sessionStorage.removeItem(draftKey);
+    draftStatus.textContent = "";
+    draftDiscard.hidden = true;
+}
+
+function restoreDraft() {
+    const draft = JSON.parse(sessionStorage.getItem(draftKey)
+    );
+
+    if (!draft) {
+        return;
+    }
+
+    bmiSection.hidden = false;
+    bmiHeight.value = draft.bmiHeight || "";
+    bmiWeight.value = draft.bmiWeight || "";
+    goalInput.value = draft.goal || "";
+    formData.goal = draft.goal || "";
+
+    updateGoalExperience();
+
+    if (draft.day) {
+        const dayRadio = document.querySelector(
+            `input[name="exercise-day"][value="${draft.day}"]`
+        );
+        
+
+        if (dayRadio) {
+            dayRadio.checked = true;
+        }
+
+        formData.day = draft.day;
+    }
+
+    conditionRange.value = draft.condition || "5";
+    conditionValue.textContent = conditionRange.value + "점";
+
+    formData.condition = draft.condition || "5";
+
+
+    const score = Number(conditionRange.value);
+
+    if (score <= 3) {
+        recommendedTheme.textContent = "SLOW";
+    }
+    else if (score <= 6) {
+        recommendedTheme.textContent = "MOVE";
+    }
+    else if (score <= 8) {
+        recommendedTheme.textContent = "CORE";
+    }
+    else {
+        recommendedTheme.textContent = "BURN";
+    }
+
+    if (draft.theme) {
+        const themeRadio = document.querySelector(
+            `input[name="selected-theme"][value="${draft.theme}"]`
+        );
+        
+
+        if (themeRadio) {
+            themeRadio.checked = true;
+        }
+
+        formData.theme = draft.theme;
+    }
+
+    formData.duration = draft.duration || "30";
+    formData.stretching = draft.stretching || false;
+    formData.stretchingCount = draft.stretchingCount || "10";
+
+    durationRange.value = draft.duration || "30";
+    durationValue.value = durationRange.value + "분";
+    stretchingOption.checked = draft.stretching;
+
+    syncStretchingOptions();
+
+    const stretchRadio = document.querySelector(
+        `input[name="stretching-count"][value="${draft.stretchingCount}"]`
+    );
+
+    if (stretchRadio) {
+        stretchRadio.checked = true;
+    }
+
+    if (
+        draft.bmiNumber
+    ) {
+
+        bmiNumber.textContent = draft.bmiNumber;
+        bmiRecommendation.textContent = draft.bmiRecommendation;
+        bmiResult.hidden = false;
+        bmiSection.classList.add("is-compact");
+        planFlow.hidden = false;
+    }
+
+    if ((draft.step || 0) === 4) {
+
+        summaryGoal.textContent = draft.goal || "";
+        summaryDay.textContent = draft.day || "";
+        summaryCondition.textContent = (draft.condition || "5") + "점";
+        summaryTheme.textContent = draft.theme || "";
+        summaryDuration.textContent = (draft.duration || "30") + "분";
+        summaryStretching.textContent =
+            draft.stretching
+            ? (draft.stretchingCount || "10") + "분 포함"
+            : "미포함";
+    }
+
+    showStep(
+        draft.step || 0
+    );
+
+    draftStatus.textContent = `작성 내용을 불러왔어요. ${draft.step + 1}단계부터 이어서 작성하세요.`;
+    draftDiscard.hidden = false;
+}
+
+window.addEventListener("beforeunload", saveDraft);
+
+draftDiscard.addEventListener("click",
+    () => {
+    ignoreDraftSave = true;
+
+    clearDraft();
+
+    location.reload();
+    }
+);
+
+restoreDraft();
